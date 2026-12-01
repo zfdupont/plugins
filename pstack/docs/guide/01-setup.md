@@ -31,7 +31,7 @@ You might be wondering what happens if you use Auto. Set a role to `inherit-pare
 
 ## Run roles on Codex
 
-In T3 Code with a Codex provider enabled, `/setup-pstack` also lists Codex models, written as `codex:<model> <effort>`, and asks for a provider split. `claude-first` keeps the skill defaults. `codex-first` moves code delegates, explorers, investigators, explainers and the review panels to Codex, and keeps Claude for the parent chat, `hardest tasks`, and the final-word roles (`why synthesizer` and the `reflect` judgment line). A `codex:` seat runs as a T3 `delegate_task` child, per [`codex-delegates.md`](../../skills/poteto-mode/references/codex-delegates.md). Outside T3 Code, or when Codex can't run a child, each `codex:` seat falls back to that role's Claude default and says so.
+With the Codex CLI installed (`codex` on your `PATH`, logged in), `/setup-pstack` also lists Codex models, written as `codex:<model> <effort>`, and asks for a provider split. `claude-first` keeps the skill defaults. `codex-first` moves code delegates, explorers, investigators, explainers and the review panels to Codex, and keeps Claude for the parent chat, `hardest tasks`, and the final-word roles (`why synthesizer` and the `reflect` judgment line). A `codex:` seat runs as a background `codex exec` process, per [`codex-delegates.md`](../../skills/poteto-mode/references/codex-delegates.md). Without the CLI, or when a model or effort is rejected, each `codex:` seat falls back to that role's Claude default and says so.
 
 ## Accept the verification offers, or don't
 
