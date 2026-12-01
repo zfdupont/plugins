@@ -15,7 +15,7 @@ Write `~/.claude/rules/pstack-models.md`, a rule file that sets pstack's model p
 
 Read the `model` values the `Agent` tool schema lists (normally `opus`, `sonnet`, `haiku`, `fable`) and the `effort` values it accepts (`low`, `medium`, `high`, `xhigh`, `max`). Write each real model as `<model> <effort>`, such as `opus xhigh`. The effort is the last token. The aliases `inherit-parent` and `auto` are always valid. Both mean: omit `model`, so the role runs on the session model.
 
-Then check for Codex. In Codex, skip this check, because its models are already the ones `spawn_agent` lists. In Claude Code, load `mcp__t3-code__orchestrator_capabilities` with `ToolSearch`. If it loads, call it and take the provider with `driverKind: "codex"` and `canRunChildTask: true`. Write each of its models as `codex:<model-id> <effort>`, such as `codex:gpt-6.2-sol high`, with the efforts its `reasoningEffort` option lists. Among them, find its most capable model (the Codex frontier model) and its general coding model. If you cannot tell them apart, ask. If the tool does not load or no Codex provider can run a child, Codex is not available: skip step 3 (b) and offer no `codex:` values. A `codex:` seat runs through T3 `delegate_task`, per `../poteto-mode/references/codex-delegates.md`.
+Then check for Codex. In Codex, skip this check, because its models are already the ones `spawn_agent` lists. In Claude Code, run `command -v codex && codex debug models` with `Bash`. If it succeeds, take each entry of its `models` array whose `visibility` is `list`, and write it as `codex:<slug> <effort>`, such as `codex:gpt-6.2-sol high`, with the efforts its `supported_reasoning_levels` list (leave out `ultra`, which delegates on its own). Among them, find its most capable model (the Codex frontier model) and its general coding model. If you cannot tell them apart, ask. If `codex` is not installed or the command fails, Codex is not available: skip step 3 (b) and offer no `codex:` values. A `codex:` seat runs as a background `codex exec` process, per `../poteto-mode/references/codex-delegates.md`.
 
 ### 2. Load current state
 
@@ -52,7 +52,7 @@ Choosing a split replaces those roles' values, even ones the user changed earlie
 
 ### 4. Validate
 
-Every Claude model written must be one the `Agent` schema accepts, with an effort it accepts. Every `codex:` model must be one step 1 listed for the Codex provider, with an effort its `reasoningEffort` option accepts. `inherit-parent` and `auto` always pass. If a chosen value is not valid, stop and ask again.
+Every Claude model written must be one the `Agent` schema accepts, with an effort it accepts. Every `codex:` model must be one step 1 listed from `codex debug models`, with an effort its `supported_reasoning_levels` accept. `inherit-parent` and `auto` always pass. If a chosen value is not valid, stop and ask again.
 
 ### 5. Write the file
 
@@ -61,7 +61,7 @@ Write `~/.claude/rules/pstack-models.md` with no frontmatter: the comment lines,
 ```
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.
 # A value `<model> <effort>` maps to the Agent tool's `model` and `effort` fields.
-# A value `codex:<model> <effort>` runs on Codex through T3 `delegate_task` (pstack poteto-mode/references/codex-delegates.md).
+# A value `codex:<model> <effort>` runs on Codex as a background `codex exec` process (pstack poteto-mode/references/codex-delegates.md).
 # `inherit-parent` or `auto` as a value: the role runs on the session model (omit Agent `model`). Alias entries in a panel list still count toward its fan-out.
 # budget: large (xhigh)
 feature, refactoring: sonnet xhigh
